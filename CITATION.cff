@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software or paper, please cite it using these metadata."
+title: "A Moment–Hankel Reformulation of the Riemann Hypothesis: reproducibility framework"
+type: software
+authors:
+  - family-names: Issa
+    given-names: Ayoub
+version: 1.0.0
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25168309
+repository-code: "https://github.com/ayoubissa344-ship-it/riemann-hankel-framework"
+license: MIT
+keywords: [Riemann hypothesis, Hankel matrices, moment problem, de Bruijn-Newman constant, reproducibility, Lean 4]
+abstract: "Code, certified-computation framework, Lean 4 files and paper for the Stieltjes–Hankel criterion for the Riemann Hypothesis."

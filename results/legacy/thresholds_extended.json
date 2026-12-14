@@ -1,0 +1,54 @@
+{
+ "note": "bisection brackets: lambda_min(H_r(s))<0 at s_lo, >0 at s_hi; floating point (80-170 digits)",
+ "rows": [
+  {
+   "r": 3,
+   "s_lo": -10.55542,
+   "s_hi": -10.554199,
+   "lambda_bound_RT_scaling_t_eq_4s": -42.222
+  },
+  {
+   "r": 4,
+   "s_lo": -3.8297119,
+   "s_hi": -3.8292847,
+   "lambda_bound_RT_scaling_t_eq_4s": -15.319
+  },
+  {
+   "r": 5,
+   "s_lo": -3.1260376,
+   "s_hi": -3.1256104,
+   "lambda_bound_RT_scaling_t_eq_4s": -12.504
+  },
+  {
+   "r": 6,
+   "s_lo": -3.112190247,
+   "s_hi": -3.112155914,
+   "lambda_bound_RT_scaling_t_eq_4s": -12.449
+  },
+  {
+   "r": 7,
+   "s_lo": -1.924842834,
+   "s_hi": -1.924808502,
+   "lambda_bound_RT_scaling_t_eq_4s": -7.699
+  },
+  {
+   "r": 8,
+   "s_lo": -1.120025635,
+   "s_hi": -1.119991302,
+   "lambda_bound_RT_scaling_t_eq_4s": -4.48
+  },
+  {
+   "r": 9,
+   "s_lo": -1.006156921,
+   "s_hi": -1.006008911,
+   "lambda_bound_RT_scaling_t_eq_4s": -4.025
+  },
+  {
+   "r": 10,
+   "s_lo": -0.9903198242,
+   "s_hi": -0.990171814,
+   "lambda_bound_RT_scaling_t_eq_4s": -3.961
+  }
+ ],
+ "scan_r10": "lambda_min(H_10(s))>0 at s in {-0.98,-0.9,-0.7,-0.5,-0.25,-0.1,-0.02,0} (about 1e-69..1e-68)"
+}

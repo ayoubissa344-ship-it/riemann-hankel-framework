@@ -1,0 +1,1316 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+% Zenodo DOI of the archived release: replace the placeholder below (single place).
+\newcommand{\zenododoi}{10.5281/zenodo.25168309}
+\newcommand{\repourl}{https://github.com/ayoubissa344-ship-it/riemann-hankel-framework}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black,
+  pdftitle={A Moment--Hankel Reformulation of the Riemann Hypothesis},
+  pdfauthor={Ayoub Issa}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\XiR}{\Xi}
+\newcommand{\Hankel}{\mathcal H}
+\newcommand{\HankelS}{\mathcal K}
+
+\title{\textbf{A Moment--Hankel Reformulation of the Riemann Hypothesis}\\
+\large Canonical Products, Stieltjes Moment Positivity, Jensen Hyperbolicity, and Heat-Flow Zero Dynamics}
+\author{Ayoub Issa\\
+\small Independent Researcher}
+\date{13 December 2026\\[2pt]\small Code and data: \href{https://doi.org/\zenododoi}{doi:\zenododoi}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We develop a moment-theoretic reformulation of the Riemann Hypothesis (RH) through
+the canonical product of the completed Riemann zeta function. Writing
+\[
+ \xi(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
+ \qquad
+ \Xi(z)=\xi\!\left(\frac12+z\right),
+\]
+we use the evenness of \(\Xi\) to define the entire function
+\(G(w)=\Xi(\sqrt w)/\Xi(0)\). If \(z_n\) denotes one representative from
+each pair of nonzero zeros \(\{\pm z_n\}\) of \(\Xi\), counted with
+multiplicity, set \(a_n=-z_n^{-2}\) and
+\(p_k=\sum_n a_n^k\). The canonical product gives
+\(G(w)=\prod_n(1+a_nw)\).
+
+We give a self-contained proof of a criterion identifying RH with simultaneous positive semidefiniteness
+of two infinite families of Hankel matrices built from the power sums
+\(p_k\). More precisely, with \(c_k=p_{k+1}\), RH is equivalent to
+\((c_{i+j})_{i,j=0}^r\succeq0\) and
+\((c_{i+j+1})_{i,j=0}^r\succeq0\) for every \(r\geq0\).
+The proof combines the Stieltjes moment theorem with a compact-support
+argument and the meromorphic structure of the logarithmic derivative of
+the canonical product. We also record the relation with Jensen-polynomial
+hyperbolicity, audit the normalization of the heat-flow zero-motion equations and explain why positivity of a kernel representation alone
+does not establish RH.
+
+A Hamburger-moment argument shows that the first Hankel family alone already suffices, because a real negative parameter would force a real zero of $\zeta$ in $(0,1)$. We also give exact closed formulas for the power sums via polygamma values and derivatives of $\zeta'/\zeta$ at $1/2$, with a high-precision computation of the Hankel spectra up to order eight.
+The same argument, applied to the heat-flow family $e^{su^2}\Phi$, characterizes the de Bruijn--Newman constant as the infimum of the parameters for which all Hankel matrices are positive semidefinite.
+We also derive an exact closed quadratic hierarchy for the evolution of the power sums under the heat flow, valid without any assumption on the zeros.
+Under RH, the Gauss nodes of the associated measure give monotone one-sided approximations of the low zero ordinates from the Taylor data alone; with twenty power sums the first ordinate is recovered to 18 digits, and with 62 power sums to 91 digits. Positive definiteness of both Hankel families is certified, conditionally on a numerically obtained enclosure of the power sums, for all orders $r\le24$.
+Finally, the Hankel positivity thresholds $s_r$ form a monotone sequence with limit equal to the de Bruijn--Newman constant; numerically $s_{10}\approx-0.99$.
+The criterion is an exact reformulation, not a proof of RH: the required
+positive-semidefiniteness for every matrix order remains unestablished.
+We distinguish this infinite-dimensional condition from finite numerical
+tests, which can provide diagnostics but cannot certify the full
+hypothesis.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Riemann Hypothesis; Riemann xi-function; canonical product;
+Stieltjes moment problem; Hankel matrices; Jensen polynomials; Laguerre--Pólya class.
+
+\noindent\textbf{2020 Mathematics Subject Classification:} 11M26, 11M06, 44A60, 30D15.
+
+\section{Introduction}
+
+The Riemann Hypothesis asserts that every nontrivial zero \(\rho\) of the
+Riemann zeta function satisfies \(\Rea(\rho)=1/2\). The completed function
+\[
+ \xi(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)
+\]
+is entire and satisfies the functional equation \(\xi(s)=\xi(1-s)\).
+Consequently, the shifted function
+\[
+ \XiR(z)=\xi\!\left(\frac12+z\right)
+\]
+is even and real on the real axis. The Riemann Hypothesis is equivalent to
+the assertion that every zero of \(\XiR\) lies on the imaginary axis.
+
+A useful way to encode this geometry is to remove the even symmetry by
+passing from \(z\) to \(w=z^2\). Define
+\begin{equation}\label{eq:Gdef}
+ G(w)=\frac{\XiR(\sqrt w)}{\XiR(0)}.
+\end{equation}
+Since \(\XiR\) is even, this definition is independent of the choice of
+the square root and defines an entire function. RH is equivalent to
+\(G\) having only real, nonpositive zeros. In fact, its zeros are
+nonzero, so they must be strictly negative.
+
+The purpose of this paper is to formulate this zero-location condition as
+an infinite family of moment inequalities. The construction is based on
+the canonical product of \(\XiR\), rather than on a numerical approximation
+to its zeros. It leads to a Stieltjes moment sequence whose two Hankel
+families encode the desired zero geometry.
+
+\paragraph{Scope and status.}
+The central theorem below is an equivalence. It does not prove that the
+Hankel matrices are positive semidefinite at every order. Establishing
+that positivity, or finding a finite obstruction to it, is the unresolved
+mathematical task. The value of the reformulation is that it turns RH into
+a sharply stated positivity problem with explicit algebraic objects.
+
+\section{Canonical product and the zero parameters}
+
+The entire function \(\XiR\) has order one and its nonzero zeros occur in
+pairs \(\pm z_n\), with multiplicities included. The standard canonical
+product can be written in the paired form
+\begin{equation}\label{eq:Xi-product}
+ \frac{\XiR(z)}{\XiR(0)}
+   =\prod_{n=1}^{\infty}\left(1-\frac{z^2}{z_n^2}\right),
+\end{equation}
+where one zero is selected from each pair \(\{\pm z_n\}\). The product
+converges locally uniformly because
+\(\sum_n |z_n|^{-2}<\infty\).
+
+Define
+\begin{equation}\label{eq:a-def}
+ a_n=-\frac{1}{z_n^2}.
+\end{equation}
+Then
+\begin{equation}\label{eq:G-product}
+ G(w)=\prod_{n=1}^{\infty}(1+a_nw).
+\end{equation}
+The sequence \((a_n)\) is independent of the choice between \(z_n\) and
+\(-z_n\). Moreover,
+\begin{equation}\label{eq:summability}
+ A:=\sup_n |a_n|<\infty,
+ \qquad
+ C:=\sum_{n=1}^{\infty}|a_n|<\infty.
+\end{equation}
+The finiteness of \(A\) follows from the fact that \(\XiR(0)\ne0\) and
+that the zeros of an entire function have no finite accumulation point;
+the summability follows from the convergence of the paired canonical
+product.
+
+\begin{definition}[Power sums]
+For each integer \(k\geq1\), define
+\begin{equation}\label{eq:pk}
+ p_k=\sum_{n=1}^{\infty}a_n^k.
+\end{equation}
+The series converges absolutely, since
+\[
+ \sum_n |a_n|^k\leq A^{k-1}\sum_n|a_n|<\infty.
+\]
+The symmetry of the zeros under complex conjugation implies \(p_k\in\R\).
+\end{definition}
+
+Taking the logarithm of \eqref{eq:G-product} in a neighborhood of the
+origin gives
+\begin{equation}\label{eq:logG}
+ \log G(w)=\sum_{k=1}^{\infty}
+       \frac{(-1)^{k+1}}{k}p_k w^k,
+ \qquad |w|<A^{-1}.
+\end{equation}
+Thus the sequence \((p_k)\) is determined by the Taylor coefficients of
+\(G\), and conversely the power sums determine its local logarithmic
+expansion.
+
+\section{The Stieltjes--Hankel criterion}
+
+Set
+\begin{equation}\label{eq:ck}
+ c_k=p_{k+1},\qquad k\geq0.
+\end{equation}
+For \(r\geq0\), define the Hankel matrices
+\begin{equation}\label{eq:H-K}
+ \Hankel_r=(c_{i+j})_{i,j=0}^{r}
+          =(p_{i+j+1})_{i,j=0}^{r},
+ \qquad
+ \HankelS_r=(c_{i+j+1})_{i,j=0}^{r}
+          =(p_{i+j+2})_{i,j=0}^{r}.
+\end{equation}
+
+\begin{theorem}[Moment--Hankel criterion for RH]\label{thm:main}
+With the definitions above, the following statements are equivalent:
+\begin{enumerate}[label=(\roman*)]
+ \item The Riemann Hypothesis is true.
+ \item For every integer \(r\geq0\), both matrices
+ \(\Hankel_r\) and \(\HankelS_r\) are positive semidefinite.
+ \item The sequence \((c_k)_{k\geq0}\) is the moment sequence of a
+ finite positive Borel measure supported on \([0,\infty)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove the implications in order.
+
+\smallskip
+\noindent\textbf{(i) implies (iii).}
+Assume RH. Then every zero of \(\XiR\) is purely imaginary, so
+\(z_n=it_n\) for some nonzero real \(t_n\), and hence
+\[
+ a_n=-\frac{1}{(it_n)^2}=\frac{1}{t_n^2}>0.
+\]
+Define the finite positive measure
+\begin{equation}\label{eq:atomic-measure}
+ \mu=\sum_{n=1}^{\infty}a_n\,\delta_{a_n}.
+\end{equation}
+It is finite because \(\sum_n a_n<\infty\). For every \(k\geq0\),
+\[
+ \int_0^\infty x^k\,d\mu(x)
+   =\sum_n a_n^{k+1}
+   =p_{k+1}
+   =c_k.
+\]
+Thus \((c_k)\) is a Stieltjes moment sequence.
+
+\smallskip
+\noindent\textbf{(iii) implies (ii).}
+Suppose \(c_k=\int_0^\infty x^k\,d\mu(x)\) for a finite positive
+measure \(\mu\). For any vector \(v=(v_0,\ldots,v_r)\in\C^{r+1}\),
+\[
+ v^*\Hankel_r v
+ =\int_0^\infty\left|\sum_{j=0}^r v_jx^j\right|^2d\mu(x)\geq0,
+\]
+and
+\[
+ v^*\HankelS_r v
+ =\int_0^\infty x\left|\sum_{j=0}^r v_jx^j\right|^2d\mu(x)\geq0.
+\]
+Therefore both matrices are positive semidefinite for every \(r\).
+
+\smallskip
+\noindent\textbf{(ii) implies (i).}
+Assume that both Hankel families are positive semidefinite at every
+order. By the Stieltjes moment theorem, there exists a positive Borel
+measure \(\mu\) on \([0,\infty)\) such that
+\begin{equation}\label{eq:moment-representation}
+ c_k=\int_0^\infty x^k\,d\mu(x),\qquad k\geq0.
+\end{equation}
+We next show that this measure is supported in \([0,A]\).
+
+For every integer \(m\geq0\), the definition of \(c_{2m}\) and
+\eqref{eq:summability} give
+\begin{align}
+ 0\leq \int_0^\infty x^{2m}\,d\mu(x)
+ &=c_{2m}=p_{2m+1} \nonumber\\
+ &\leq \sum_n|a_n|^{2m+1}
+ \leq C A^{2m}. \label{eq:moment-bound}
+\end{align}
+Fix \(\varepsilon>0\). Since \(x\geq A+\varepsilon\) on
+\([A+\varepsilon,\infty)\), we obtain
+\[
+ (A+\varepsilon)^{2m}
+ \mu([A+\varepsilon,\infty))
+ \leq \int_0^\infty x^{2m}\,d\mu(x)
+ \leq C A^{2m}.
+\]
+Consequently,
+\[
+ \mu([A+\varepsilon,\infty))
+ \leq C\left(\frac{A}{A+\varepsilon}\right)^{2m}
+ \longrightarrow0
+ \quad(m\to\infty).
+\]
+It follows that
+\begin{equation}\label{eq:compact-support}
+ \supp\mu\subseteq[0,A].
+\end{equation}
+
+Consider the generating function
+\begin{equation}\label{eq:P-def}
+ P(w)=\sum_{k=0}^{\infty}c_kw^k.
+\end{equation}
+For \(|w|<A^{-1}\), absolute convergence and the definition of \(p_k\)
+allow us to write
+\begin{align}
+ P(w)
+ &=\sum_{k=0}^{\infty}p_{k+1}w^k \nonumber\\
+ &=\sum_{n=1}^{\infty}\sum_{k=0}^{\infty}a_n^{k+1}w^k
+ =\sum_{n=1}^{\infty}\frac{a_n}{1-a_nw}.
+ \label{eq:P-poles}
+\end{align}
+On the other hand, \eqref{eq:moment-representation} and
+\eqref{eq:compact-support} yield
+\begin{equation}\label{eq:P-stieltjes}
+ P(w)=\int_0^A\frac{d\mu(x)}{1-xw},
+ \qquad w\in\C\setminus[A^{-1},\infty).
+\end{equation}
+The right-hand side is holomorphic on
+\(\C\setminus[A^{-1},\infty)\).
+
+We claim that no \(a_n\) can be nonreal. Suppose, to the contrary, that
+\(a_j\notin\R\) for some \(j\). Then \(w_j=1/a_j\) is nonreal and hence
+lies outside the ray \([A^{-1},\infty)\). The series on the right-hand
+side of \eqref{eq:P-poles} defines a meromorphic function in a
+neighborhood of \(w_j\). Its pole at \(w_j\) cannot be cancelled:
+each index with \(a_n=a_j\) contributes residue \(-1\), so the total
+residue is the negative multiplicity of that value. The remaining terms
+are holomorphic near \(w_j\), since the values \(a_n\) have no
+nonzero finite accumulation point. Thus \eqref{eq:P-poles} has a
+genuine pole at \(w_j\).
+
+The identities \eqref{eq:P-poles} and \eqref{eq:P-stieltjes} agree in
+the disk \(|w|<A^{-1}\). By analytic continuation, they agree wherever
+both sides are continued in the complement of the Stieltjes cut and
+the isolated poles. In a punctured neighborhood of \(w_j\), the
+Stieltjes integral is holomorphic, whereas the meromorphic expression
+has a genuine pole. This is impossible. Therefore every \(a_n\) is real.
+
+It remains to rule out negative values. If \(a_j<0\), then
+\(w_j=1/a_j<0\), which again lies outside \([A^{-1},\infty)\).
+The same pole argument gives a contradiction. Hence \(a_n>0\) for
+every \(n\). By \eqref{eq:a-def}, this means \(z_n^2<0\), so every
+\(z_n\) is purely imaginary. Equivalently, every nontrivial zero
+\(\rho=1/2+z_n\) of \(\zeta\) has real part \(1/2\). This is RH.
+\end{proof}
+
+\begin{remark}[Relation to prior work]\label{rem:prior}
+Theorem~\ref{thm:main} should be read as a self-contained proof of a criterion of a known type, not as a new discovery. Hankel-form criteria for real zeros, going back to Hermite for polynomials and to Grommer and Chebotarev for entire functions, are classical. Bickel, Pascoe and Sargent \cite{BPS} use the measure $\sum\lambda_i^{-2}\delta_{1/\lambda_i}$ and positivity of the associated Hankel matrix to characterize the Laguerre--P\'olya class, with the Riemann zeta function as the motivating example. Zhang \cite{Zhang} gives moment-problem criteria for the Riemann Hypothesis in terms of power sums of the zeros of $\Xi(\sqrt z)$. The contribution of the present paper is limited to the explicit treatment given here: the paired parameters $a_n$, the two Hankel families, the compact-support and pole argument, the Vandermonde expansions, and the cumulant and heat-flow audits.
+\end{remark}
+
+\begin{remark}[Analytic-continuation detail]
+The pole argument is local. For a proposed pole \(w_j=1/a_j\) outside
+the positive Stieltjes cut, one continues the identity from the
+origin through the plane with the cut and the discrete pole set
+removed, and then approaches \(w_j\) in a punctured disk. This
+establishes the contradiction without assuming that the meromorphic
+series is holomorphic at its own poles.
+\end{remark}
+
+\begin{remark}[What the theorem does not provide]
+Theorem \ref{thm:main} does not establish positive semidefiniteness of
+\(\Hankel_r\) and \(\HankelS_r\) for all \(r\). It shows that proving
+those infinitely many inequalities is equivalent to proving RH. A
+finite collection of positive matrices is only a finite-order
+necessary test and cannot establish the infinite statement.
+\end{remark}
+
+\begin{theorem}[One Hankel family suffices]\label{thm:single}
+The following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+ \item the Riemann Hypothesis;
+ \item $\Hankel_r\succeq0$ for every $r\ge0$;
+ \item $(c_k)_{k\ge0}$ is a Hamburger moment sequence, i.e.\ $c_k=\int_{\R}x^k\,d\mu(x)$ for a finite positive Borel measure $\mu$ on $\R$.
+\end{enumerate}
+In particular, the family $\HankelS_r\succeq0$ in Theorem~\ref{thm:main} is a consequence of the first family together with the zeta function itself, and is redundant.
+\end{theorem}
+\begin{proof}
+(i)$\Rightarrow$(iii) and (iii)$\Rightarrow$(ii) are proved exactly as in Theorem~\ref{thm:main}, since a measure on $[0,\infty)$ is a measure on $\R$.
+
+(ii)$\Rightarrow$(i). By Hamburger's theorem \cite{Akhiezer}, (ii) gives a positive measure $\mu$ on $\R$ with $c_k=\int x^k\,d\mu$. The bound $c_{2m}\le CA^{2m}$ and Chebyshev's inequality give $\mu(\{|x|\ge A+\varepsilon\})\to0$, so $\supp\mu\subseteq[-A,A]$. Hence
+\[
+ P(w)=\int_{-A}^{A}\frac{d\mu(x)}{1-xw}
+\]
+is holomorphic on $\C\setminus\big((-\infty,-A^{-1}]\cup[A^{-1},\infty)\big)$, and it agrees with $\sum_n a_n/(1-a_nw)$ near $w=0$. The pole argument in the proof of Theorem~\ref{thm:main} applies verbatim: every $a_j$ must be real, because a pole at a nonreal point $1/a_j$ cannot be cancelled (all residues equal $-1$) and cannot occur for $P$.
+
+It remains to exclude $a_j<0$. Then $z_j^2=-1/a_j>0$, so $z_j$ is real and $\rho=\tfrac12+z_j$ is a real zero of $\xi$. Zeros of $\xi$ are the nontrivial zeros of $\zeta$, which lie in $0<\Re s<1$, so $\rho\in(0,1)$. But for $0<\sigma<1$,
+\[
+ (1-2^{1-\sigma})\,\zeta(\sigma)=\sum_{n\ge1}\frac{(-1)^{n-1}}{n^\sigma}>0
+\]
+(alternating series with decreasing terms) and $1-2^{1-\sigma}<0$, so $\zeta(\sigma)<0\ne0$. This is a contradiction. Hence every $a_j>0$, i.e.\ every $z_j$ is purely imaginary, which is RH.
+\end{proof}
+
+\begin{remark}
+The extra input in Theorem~\ref{thm:single} is the elementary fact that $\zeta$ has no zero on $(0,1)$. For an arbitrary even entire function of genus zero in $z^2$ the second Hankel family, or an equivalent sign condition, cannot be dropped.
+\end{remark}
+
+\section{Vandermonde structure of the Hankel determinants}
+
+The moment representation yields more than positive semidefiniteness
+under RH. It gives explicit determinantal expansions in terms of the
+zero parameters. These expansions are conditional on RH and therefore
+must not be read as an unconditional proof of positivity.
+
+\begin{theorem}[Vandermonde expansions under RH]\label{thm:vandermonde}
+Assume RH, and enumerate the positive parameters \(a_n=-z_n^{-2}\)
+with multiplicity. Let
+\[
+ \Delta(x_0,\ldots,x_r)
+   =\prod_{0\leq i<j\leq r}(x_j-x_i)
+\]
+be the Vandermonde determinant. Then, for every \(r\geq0\),
+\begin{align}
+ \det \Hankel_r
+ &=\sum_{1\leq n_0<\cdots<n_r}
+   \left(\prod_{j=0}^{r}a_{n_j}\right)
+   \Delta(a_{n_0},\ldots,a_{n_r})^2,\label{eq:H-vand}\\
+ \det \HankelS_r
+ &=\sum_{1\leq n_0<\cdots<n_r}
+   \left(\prod_{j=0}^{r}a_{n_j}^{\,2}\right)
+   \Delta(a_{n_0},\ldots,a_{n_r})^2.\label{eq:K-vand}
+\end{align}
+Both determinants are strictly positive.
+\end{theorem}
+
+\begin{proof}
+Under RH, every \(a_n\) is positive and
+\[
+ \Hankel_r=\sum_{n\geq1}a_n v_r(a_n)v_r(a_n)^{T},
+ \qquad
+ \HankelS_r=\sum_{n\geq1}a_n^2 v_r(a_n)v_r(a_n)^{T},
+\]
+where \(v_r(x)=(1,x,\ldots,x^r)^T\). For a finite truncation, the
+Cauchy--Binet formula gives the corresponding sums over subsets of
+\(r+1\) indices. Since \(\sum_n a_n<\infty\) and the sequence
+\((a_n)\) is bounded, the finite Gram matrices converge entrywise to
+the displayed Hankel matrices, and the nonnegative subset sums
+converge to the expressions in \eqref{eq:H-vand} and \eqref{eq:K-vand}.
+
+There are infinitely many distinct zero ordinates, hence infinitely
+many distinct positive values among the \(a_n\). At least one
+\((r+1)\)-tuple of distinct values therefore occurs for every \(r\).
+Its summand is strictly positive, while all other summands are
+nonnegative. Both determinants are consequently strictly positive.
+\end{proof}
+
+\begin{corollary}[Strict positive definiteness under RH]
+If RH holds, then \(\Hankel_r\) and \(\HankelS_r\) are positive definite
+for every \(r\geq0\). In particular, all their leading principal
+minors are strictly positive.
+\end{corollary}
+
+\begin{remark}[A conditional identity, not a new proof of RH]
+The expansions \eqref{eq:H-vand}--\eqref{eq:K-vand} are useful because
+they expose the determinant as a sum of squared Vandermonde factors.
+However, their terms are manifestly nonnegative only after the
+positivity \(a_n>0\) has been established. Using these formulas to
+assume the sign of the \(a_n\) would be circular.
+\end{remark}
+
+\section{Coefficient form and finite-order tests}
+
+Write the Taylor expansion
+\begin{equation}\label{eq:gamma}
+ G(w)=\sum_{n=0}^{\infty}\gamma_nw^n,\qquad \gamma_0=1.
+\end{equation}
+Comparing \eqref{eq:logG} with the logarithm of \eqref{eq:gamma} gives
+Newton-type relations between the coefficients \(\gamma_n\) and the
+power sums \(p_k\). The first three are
+\begin{align}
+ p_1&=\gamma_1,\\
+ p_2&=\gamma_1^2-2\gamma_2,\\
+ p_3&=\gamma_1^3-3\gamma_1\gamma_2+3\gamma_3.
+\end{align}
+More generally, these relations can be generated recursively from
+\[
+ G'(w)=G(w)\sum_{k=1}^{\infty}(-1)^{k+1}p_kw^{k-1}.
+\]
+
+The first Hankel constraints include
+\begin{equation}\label{eq:first-constraints}
+ p_1\geq0,\qquad
+ p_1p_3-p_2^2\geq0,\qquad
+ p_2p_4-p_3^2\geq0,
+\end{equation}
+together with all higher principal-minor constraints arising from
+\(\Hankel_r\succeq0\) and \(\HankelS_r\succeq0\).
+Writing \(x=\gamma_1\), \(y=\gamma_2\), \(z=\gamma_3\), and
+\(t=\gamma_4\), the first nontrivial \(2\times2\) determinant
+conditions become
+\begin{align}
+ \det\Hankel_1
+ &=x^2y+3xz-4y^2\geq0,\label{eq:H1-gamma}\\
+ \det\HankelS_1
+ &=-2x^3z+x^2y^2-4x^2t+10xyz
+   -4y^3+8yt-9z^2\geq0.\label{eq:K1-gamma}
+\end{align}
+The complete positive-semidefiniteness conditions for these two
+\(2\times2\) matrices also require their diagonal entries to be
+nonnegative. Thus the full list at this level is
+\[
+ p_1,p_2,p_3,p_4\geq0,\qquad
+ p_1p_3-p_2^2\geq0,\qquad
+ p_2p_4-p_3^2\geq0.
+\]
+In Taylor variables, the four scalar conditions are
+\[
+ x\geq0,\quad x^2-2y\geq0,\quad
+ x^3-3xy+3z\geq0,\quad
+ x^4-4x^2y+2y^2+4xz-4t\geq0,
+\]
+together with \eqref{eq:H1-gamma} and \eqref{eq:K1-gamma}.
+These are necessary consequences of RH, and the full infinite family
+is equivalent to RH by Theorem \ref{thm:main}.
+
+These inequalities are computationally accessible once sufficiently
+accurate Taylor coefficients of \(\XiR\) are available. However,
+rounding error and conditioning become serious as the matrix order
+increases. Any numerical claim should therefore include interval
+enclosures, certified coefficient bounds, and a reproducible
+precision analysis.
+
+\section{Log-convexity and recovery of the largest zero parameter}
+
+The two Hankel positivity conditions imply a family of scalar
+inequalities that can be read directly from consecutive power sums.
+
+\begin{proposition}[Strict log-convexity under RH]\label{prop:logconvex}
+If RH holds, then for every integer \(k\geq1\),
+\begin{equation}\label{eq:logconvex}
+ p_{k+1}^{\,2}<p_kp_{k+2}.
+\end{equation}
+Equivalently, the ratios
+\[
+ R_k=\frac{p_{k+1}}{p_k}
+\]
+are strictly increasing.
+\end{proposition}
+
+\begin{proof}
+Under RH, all \(a_n\) are positive and
+\(p_k=\sum_n a_n^k\). By Cauchy--Schwarz,
+\[
+ \left(\sum_n a_n^{k+1}\right)^2
+ \leq
+ \left(\sum_n a_n^k\right)
+ \left(\sum_n a_n^{k+2}\right).
+\]
+Equality would require the two sequences
+\((a_n^{k/2})_n\) and \((a_n^{(k+2)/2})_n\) to be proportional.
+Since every \(a_n>0\), this would force all \(a_n\) to be equal.
+The zero set of \(\XiR\) contains infinitely many distinct pairs,
+so the \(a_n\) are not all equal. The inequality is therefore strict.
+Dividing by \(p_kp_{k+1}>0\) gives \(R_k<R_{k+1}\).
+\end{proof}
+
+\begin{proposition}[Limit of consecutive power-sum ratios]\label{prop:ratio-limit}
+Assume RH and enumerate the distinct zero parameters with
+multiplicity so that
+\[
+ a_1=\max_n a_n>0.
+\]
+Then
+\begin{equation}\label{eq:ratio-limit}
+ \lim_{k\to\infty}\frac{p_{k+1}}{p_k}=a_1.
+\end{equation}
+In particular, \(a_1\) corresponds to the smallest positive zero
+ordinate of \(\XiR\), with the reciprocal-square transformation
+\(a_1=t_1^{-2}\).
+\end{proposition}
+
+\begin{proof}
+Let \(m\) be the multiplicity of the largest value \(a_1\). Then
+\[
+ p_k=a_1^k\left(
+ m+\sum_{n:a_n<a_1}\left(\frac{a_n}{a_1}\right)^k
+ \right).
+\]
+Since \(\sum_n a_n<\infty\), the series
+\(\sum_{n:a_n<a_1}a_n/a_1\) converges. Dominated convergence therefore
+shows that the parenthesized tail tends to \(m\). Applying the same
+argument to \(p_{k+1}\) proves \eqref{eq:ratio-limit}.
+\end{proof}
+
+\begin{remark}[Logical direction]
+Propositions \ref{prop:logconvex} and \ref{prop:ratio-limit} are
+consequences of RH, not proofs of it. The scalar log-convexity
+inequalities are weaker than positivity of all Hankel matrices.
+Their potential use is diagnostic: a certified violation at any
+index would contradict RH, while checking finitely many indices
+cannot establish it.
+\end{remark}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.55\linewidth]{fig5_ratios}
+\caption{Numerical check of \cref{prop:ratio-limit} at 150 digits: the relative error of $p_{k+1}/p_k$ as an approximation of $a_1$ follows the geometric rate $a_2/a_1\approx0.45$.}\label{fig:ratios}
+\end{figure}
+
+\section{A cumulant formulation from the theta kernel}
+
+The positive-kernel representation of the xi-function gives a
+probabilistic interpretation of its logarithmic Taylor coefficients.
+Suppose
+\[
+ \frac{\XiR(z)}{\XiR(0)}
+ =\frac{1}{M_0}\int_0^\infty\Phi(u)\cosh(zu)\,du,
+ \qquad
+ M_0=\int_0^\infty\Phi(u)\,du,
+\]
+where \(\Phi(u)\geq0\) and the integral converges in a neighborhood
+of \(z=0\). Define a symmetric real random variable \(X\) with density
+\[
+ f_X(x)=\frac{\Phi(|x|)}{2M_0},\qquad x\in\R.
+\]
+Then its moment-generating function is
+\begin{equation}\label{eq:mgf-Xi}
+ \mathbb E(e^{zX})=\frac{\XiR(z)}{\XiR(0)}
+\end{equation}
+for all \(z\) in the common domain of convergence.
+
+\begin{definition}[Cumulants]
+The cumulants \(\kappa_n\) of \(X\) are defined by the local expansion
+\[
+ \log\mathbb E(e^{zX})
+ =\sum_{n=1}^{\infty}\kappa_n\frac{z^n}{n!}.
+\]
+Symmetry gives \(\kappa_{2j+1}=0\).
+\end{definition}
+
+\begin{proposition}[Power sums as normalized even cumulants]
+For every \(k\geq1\),
+\begin{equation}\label{eq:cumulant-p}
+ \boxed{\displaystyle
+ p_k=(-1)^{k+1}\frac{k}{(2k)!}\kappa_{2k}.}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:mgf-Xi} and the canonical product,
+\[
+ \log\mathbb E(e^{zX})
+ =\log\frac{\XiR(z)}{\XiR(0)}
+ =\sum_{k=1}^{\infty}
+   \frac{(-1)^{k+1}}{k}p_kz^{2k}
+\]
+near the origin. Comparing the coefficient of \(z^{2k}\) with the
+cumulant expansion gives
+\[
+ \frac{\kappa_{2k}}{(2k)!}
+ =\frac{(-1)^{k+1}}{k}p_k,
+\]
+which is \eqref{eq:cumulant-p}.
+\end{proof}
+
+Consequently, the Stieltjes sequence in Theorem \ref{thm:main} can
+be written as
+\begin{equation}\label{eq:cumulant-moments}
+ c_j=p_{j+1}
+ =(-1)^{j+2}\frac{j+1}{(2j+2)!}\kappa_{2j+2}.
+\end{equation}
+Thus RH is equivalent to the assertion that the normalized,
+alternating even-cumulant sequence in \eqref{eq:cumulant-moments}
+is a Stieltjes moment sequence. Equivalently, its two associated
+Hankel families are positive semidefinite at every order.
+
+\paragraph{First four cumulant constraints.}
+Let
+\[
+ \mu_{2j}=\mathbb E(X^{2j})
+ =\frac{1}{M_0}\int_0^\infty\Phi(u)u^{2j}\,du.
+\]
+The first even cumulants are
+\begin{align*}
+ \kappa_2&=\mu_2,\\
+ \kappa_4&=\mu_4-3\mu_2^2,\\
+ \kappa_6&=\mu_6-15\mu_4\mu_2+30\mu_2^3,\\
+ \kappa_8&=\mu_8-28\mu_6\mu_2-35\mu_4^2
+              +420\mu_4\mu_2^2-630\mu_2^4.
+\end{align*}
+Therefore
+\begin{align*}
+ p_1&=\frac{\mu_2}{2},\\
+ p_2&=\frac{3\mu_2^2-\mu_4}{12},\\
+ p_3&=\frac{\mu_6-15\mu_4\mu_2+30\mu_2^3}{240},\\
+ p_4&=-\frac{\kappa_8}{10080}.
+\end{align*}
+In particular, RH implies the alternating cumulant sign conditions
+\[
+ \kappa_2\geq0,\quad \kappa_4\leq0,\quad
+ \kappa_6\geq0,\quad \kappa_8\leq0,
+\]
+and the corresponding inequalities at every even order. These
+scalar sign conditions are necessary but not sufficient: the full
+Stieltjes Hankel constraints also involve mixed products of
+different cumulants.
+
+\begin{remark}[Positivity of the underlying distribution is insufficient]
+The law of \(X\) is positive by construction, but this does not imply
+that its normalized alternating even cumulants form a Stieltjes
+moment sequence. Cumulants are nonlinear combinations of ordinary
+moments and need not inherit their positivity properties. The
+countermodel in Proposition \ref{prop:countermodel} demonstrates
+that positive-kernel structure alone does not force the required
+zero geometry.
+\end{remark}
+
+\begin{remark}[Research direction]
+The cumulant formulation suggests seeking inequalities for the
+even cumulants of the specific theta-kernel distribution that are
+stronger than generic moment inequalities. Any such inequality must
+be proved from the explicit structure of \(\Phi\), rather than from
+positivity of \(\Phi\) alone. A successful result could provide a
+new analytic route to the Hankel conditions, but no such inequality
+is established here.
+\end{remark}
+
+\section{Connection with Jensen polynomials}
+
+For the ordinary Taylor expansion \(G(w)=\sum_{n\geq0}\gamma_nw^n\),
+the exponential-generating-function coefficients are
+\[
+ b_n=n!\gamma_n,\qquad
+ G(w)=\sum_{n=0}^{\infty}b_n\frac{w^n}{n!}.
+\]
+The Jensen polynomial of degree \(d\) and shift \(n\) associated with
+this exponential coefficient sequence is therefore
+\begin{equation}\label{eq:Jensen}
+ J_{d,n}(X)=\sum_{j=0}^{d}\binom{d}{j}b_{n+j}X^j
+ =\sum_{j=0}^{d}\binom{d}{j}(n+j)!\gamma_{n+j}X^j.
+\end{equation}
+This factorial normalization is essential. With it, the
+Pólya--Jensen theorem states that a real entire function belongs to
+the Laguerre--Pólya class precisely when all Jensen polynomials in
+the associated family are hyperbolic. Since \(G\) has order at most
+\(1/2\), its membership in this class is equivalent to all its zeros
+being real; in the present setting, that is equivalent to RH.
+
+For degree two,
+\[
+ J_{2,n}(X)=b_n+2b_{n+1}X+b_{n+2}X^2.
+\]
+When the leading coefficient is nonzero, hyperbolicity is equivalent
+to
+\begin{equation}\label{eq:tur}
+ b_{n+1}^{\,2}\geq b_nb_{n+2},
+ \qquad\text{equivalently}\qquad
+ (n+1)\gamma_{n+1}^{\,2}\geq
+ (n+2)\gamma_n\gamma_{n+2}.
+\end{equation}
+This is a useful finite-degree diagnostic, but it is not sufficient
+for RH. The moment--Hankel criterion and the Jensen criterion provide
+two different encodings of the same global zero-location problem:
+one through power sums of reciprocal squared zeros, the other through
+the correctly normalized Jensen polynomials.
+
+Existing work proves substantial families of Jensen-polynomial
+hyperbolicity results, including all sufficiently large shifts for
+each fixed degree and effective results for the xi-function
+\cite{GORZ2019,Griffin2022}. These results are important context, but
+they do not establish hyperbolicity for every degree and every shift.
+
+\begin{remark}[Normalization audit for Jensen polynomials]
+If one instead writes
+\(\sum_{j=0}^d\binom dj\gamma_{n+j}X^j\) while retaining
+\(\gamma_n\) as ordinary Taylor coefficients, one has changed the
+coefficient sequence and cannot invoke the standard Jensen criterion
+for \(G\) without an additional theorem. Equation \eqref{eq:Jensen}
+uses \(b_n=n!\gamma_n\), which is the normalization required by the
+exponential-generating-function formulation.
+\end{remark}
+
+\section{A limitation of positive-kernel arguments}
+
+The completed zeta function admits integral representations involving
+positive theta-derived kernels. Such representations are structurally
+useful, but positivity of the kernel alone does not force all zeros of
+its transform onto a prescribed line. The following elementary model
+makes this limitation explicit.
+
+\begin{proposition}[A positive-kernel countermodel]\label{prop:countermodel}
+Let
+\[
+ F(z)=2+\cosh z,\qquad
+ G_0(w)=\frac{F(\sqrt w)}{F(0)}
+       =\frac{2+\cosh\sqrt w}{3}.
+\]
+Then \(G_0\) has a representation as a positive combination of
+\(\cosh(u\sqrt w)\) terms, but it has nonreal zeros. Its first
+logarithmic power sums satisfy
+\[
+ p_1=\frac16,\qquad p_2=0,\qquad p_3=-\frac1{1080}.
+\]
+\end{proposition}
+
+\begin{proof}
+The representation
+\[
+ G_0(w)=\frac23+\frac13\cosh(\sqrt w)
+\]
+is a positive discrete combination of the terms corresponding to
+\(u=0\) and \(u=1\). The equation \(F(z)=0\) is
+\(\cosh z=-2\), whose solutions are nonreal; their squares therefore
+give nonreal zeros of \(G_0\).
+
+Expanding at the origin gives
+\[
+ G_0(w)=1+\frac{w}{6}+\frac{w^2}{72}
+                  +\frac{w^3}{2160}+O(w^4).
+\]
+The identities relating Taylor coefficients to logarithmic power sums
+then yield the stated values.
+\end{proof}
+
+\begin{remark}
+Proposition \ref{prop:countermodel} is not a model of the zeta function
+and does not bear on the truth of RH. It shows only that a proof based
+solely on positivity of an integral kernel is incomplete: additional
+structure is needed to force the required zero geometry.
+\end{remark}
+
+\section{Exact formulas for the power sums and a reproducible computation}\label{sec:closed-sec}
+
+The power sums are not only defined through zeros: they are computable unconditionally from classical special functions.
+
+\begin{proposition}[Closed form]\label{prop:closed}
+For every $k\ge1$,
+\begin{equation}\label{eq:closed}
+ p_k=(-1)^{k+1}\frac{k}{(2k)!}\Big[-2\,(2k-1)!\,4^{k}+4^{-k}\psi^{(2k-1)}\!\big(\tfrac14\big)+\Big(\frac{\zeta'}{\zeta}\Big)^{(2k-1)}\!\big(\tfrac12\big)\Big],
+\end{equation}
+where $\psi=\Gamma'/\Gamma$. In particular
+\[
+ p_1=-4+\frac{\pi^2+8G}{8}+\frac12\Big(\frac{\zeta'}{\zeta}\Big)'\!\big(\tfrac12\big)\approx0.0231049931154,
+\]
+with $G$ Catalan's constant.
+\end{proposition}
+\begin{proof}
+Near $s=\tfrac12$,
+$\log\xi(s)=\log\tfrac12+\log s+\log(s-1)-\tfrac s2\log\pi+\log\Gamma(\tfrac s2)+\log\zeta(s)$.
+The coefficient of $z^{2k}$ in $\log\big(\Xi(z)/\Xi(0)\big)$ is $(\log\xi)^{(2k)}(\tfrac12)/(2k)!$, and by \eqref{eq:logG} it equals $(-1)^{k+1}p_k/k$. The linear term has vanishing derivatives of order $2k\ge2$. Further $\frac{d^{2k}}{ds^{2k}}\log s=-(2k-1)!\,s^{-2k}$ and the same for $\log(s-1)$ give $-(2k-1)!\,4^k$ each at $s=\tfrac12$, the Gamma term gives $4^{-k}\psi^{(2k-1)}(\tfrac14)$, and the zeta term gives $(\zeta'/\zeta)^{(2k-1)}(\tfrac12)$. Note $\zeta(\tfrac12)\neq0$. For $k=1$ use $\psi'(\tfrac14)=\pi^2+8G$.
+\end{proof}
+
+\paragraph{Computation.}
+The companion script \texttt{hankel\_certificate.py} computes $p_1,\dots,p_{18}$ at 300 digits from Taylor coefficients of $\Xi$ by two independent Cauchy-integral discretizations (radius $10$ with $384$ nodes, and radius $8$ with $512$ nodes). The two runs agree to relative error $1.5\times10^{-290}$, and \eqref{eq:closed} agrees with them for $k=1,2,3$ to more than $293$ digits. Table~\ref{tab:eig} lists the smallest eigenvalues.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rll}
+\toprule
+$r$ & $\lambda_{\min}(\Hankel_r)$ & $\lambda_{\min}(\HankelS_r)$\\
+\midrule
+0 & $2.3105\times10^{-2}$ & $3.7173\times10^{-5}$\\
+1 & $8.4368\times10^{-8}$ & $1.0385\times10^{-10}$\\
+2 & $1.1146\times10^{-13}$ & $8.0815\times10^{-17}$\\
+3 & $5.4194\times10^{-20}$ & $2.9621\times10^{-23}$\\
+4 & $1.6662\times10^{-26}$ & $8.5106\times10^{-30}$\\
+5 & $4.1269\times10^{-33}$ & $1.5728\times10^{-36}$\\
+6 & $5.1363\times10^{-40}$ & $1.3977\times10^{-43}$\\
+7 & $3.8072\times10^{-47}$ & $1.0504\times10^{-50}$\\
+8 & $3.1310\times10^{-54}$ & $8.5021\times10^{-58}$\\
+\bottomrule
+\end{tabular}
+\caption{Smallest eigenvalues of the Hankel matrices (300-digit floating point, not interval arithmetic). All are positive, as RH predicts.}\label{tab:eig}
+\end{table}
+
+The ratios $p_{k+1}/p_k$ increase monotonically towards $a_1=t_1^{-2}\approx0.0050052$, in agreement with Propositions~\ref{prop:logconvex} and \ref{prop:ratio-limit}.
+
+\begin{remark}[What this does and does not show]
+Positivity of $\Hankel_r$ for a fixed $r$ is a statement about finitely many explicit real numbers, so it is a computation, and it is a necessary consequence of RH. It does not discriminate between RH and its failure at height beyond the verified range. Indeed, suppose all zeros with $|\Im\rho|\le T$ lie on the critical line, let $\varepsilon_T=\sum_{|\Im z_n|>T}|a_n|$, and note $|a_n|<T^{-2}<1$ for those $n$. For real $c$,
+$c^{T}\Hankel_rc\ge c^{T}\Hankel_r^{(\le T)}c-\varepsilon_T\|c\|_1^2$. Heuristically, from the zero density $\frac1{2\pi}\log\frac t{2\pi}$, one has $\varepsilon_T\approx\frac1{2\pi T}\big(\log\frac T{2\pi}+1\big)$, which is about $10^{-12}$ for $T$ of order $10^{12}$. This is far larger than $\lambda_{\min}(\Hankel_r)$ for $r\ge2$ in Table~\ref{tab:eig}, so finite-order tests of this kind cannot rule out unseen zeros, and positivity of the Hankel matrices should be read as a consistency check only.
+\end{remark}
+
+\paragraph{Spectra and the precision they require.}
+\Cref{fig:spectra} extends the order-eight computation to $r\le10$ at 200 digits: all eigenvalues of $H_r$ and $K_r$ at $s=0$ are positive, the smallest decays by about seven decades per order, and the spectral condition number grows accordingly. A sign test at order $r$ therefore needs a working precision well above $7r$ digits. \Cref{fig:prec} shows that at 60 digits the computed $\lambda_{\min}(H_{10})$ is meaningless, while at 100 digits it is stable to about 35 digits; sign statements in this paper are always accompanied by such a precision sweep in the repository.
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{fig1_spectra}
+\caption{Left: smallest eigenvalues of $H_r$ and $K_r$ at $s=0$, $r\le10$, 200 digits; all positive. Right: $\log_{10}$ of the condition number.}\label{fig:spectra}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=.5\linewidth]{fig2_precision}
+\caption{Relative deviation of $\lambda_{\min}(H_r)$ computed at 60 and 100 digits from the 160-digit value.}\label{fig:prec}
+\end{figure}
+
+\section{Finite counterexamples to insufficient positivity inferences}
+
+\begin{proposition}[Conjugate-pair contribution]\label{prop:pair}
+For a conjugate pair $a=u+iv$, $\bar a=u-iv$ with $v\neq0$, the two-point term of the rank-one Hankel determinant is
+\[
+ a\bar a\,(a-\bar a)^2=-4v^2(u^2+v^2)<0 .
+\]
+\end{proposition}
+This negative term does not by itself force $\det\Hankel_1<0$, since other pairs $(a_n,a_j)$ may compensate; a global sign statement needs control of the whole sum
+$\det\Hankel_1=p_1p_3-p_2^2=\sum_{n<j}a_na_j(a_n-a_j)^2$.
+
+\begin{proposition}[Selected positivity does not imply reality]\label{prop:finite}
+Let $a_1=1$, $a_2=i/2$, $a_3=-i/2$. Then $p_1=1$, $p_2=\tfrac12$, $p_3=1$, $p_4=\tfrac98$, so
+\[
+ \det\Hankel_1=p_1p_3-p_2^2=\tfrac34>0,\qquad
+ \det\HankelS_1=p_2p_4-p_3^2=-\tfrac7{16}<0 .
+\]
+\end{proposition}
+This is not a zero set of $\Xi$. It shows that positivity of one selected determinant cannot replace the full family in Theorem~\ref{thm:main}.
+
+\section{Heat deformation and zero motion}
+
+Let $\Phi$ be the theta kernel with $\Xi(t)=\int_0^\infty\Phi(u)\cos(tu)\,du$ in the real variable $t$ ($z=it$), and put
+\[
+ F(\tau,t)=\int_0^\infty e^{-\tau u^2}\Phi(u)\cos(tu)\,du .
+\]
+Differentiation under the integral gives the heat equation
+\begin{equation}\label{eq:heat}
+ \partial_\tau F=\partial_t^2F .
+\end{equation}
+In the de~Bruijn--Newman notation $H_s(t)=\int_0^\infty e^{su^2}\Phi(u)\cos(tu)\,du$ one has $\tau=-s$.
+
+\begin{proposition}[Zero motion under \eqref{eq:heat}]\label{prop:motion}
+Suppose that at some $\tau$ all zeros of $F(\tau,\cdot)$ are real and simple, namely $\pm t_n$. Then
+\begin{equation}\label{eq:tmotion}
+ \frac{dt_n}{d\tau}=-\frac1{t_n}-4t_n\sum_{m\ne n}\frac1{t_n^2-t_m^2},
+\end{equation}
+and for $x_n=t_n^2$,
+\begin{equation}\label{eq:xmotion}
+ \frac{dx_n}{d\tau}=-2-8x_n\sum_{m\ne n}\frac1{x_n-x_m}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Differentiating $F(\tau,t_n(\tau))=0$ gives $t_n'=-F_{tt}/F_t$ at $t_n$. For a simple zero $r$ of a function $F=(t-r)g$ one has $F''/F'=2g'(r)/g(r)$, which is $2\sum_{r'\neq r}(r-r')^{-1}$ over the other zeros. The other zeros are $-t_n$ and $\pm t_m$ ($m\ne n$), contributing $\frac1{2t_n}$ and $\frac{2t_n}{t_n^2-t_m^2}$. Hence $F_{tt}/F_t=\frac1{t_n}+4t_n\sum_{m\neq n}(t_n^2-t_m^2)^{-1}$, which is \eqref{eq:tmotion}; multiplying by $2t_n$ gives \eqref{eq:xmotion}. The sums converge absolutely since $\sum_m t_m^{-2}<\infty$.
+\end{proof}
+
+\begin{remark}[Normalization audit]
+Equation \eqref{eq:xmotion} is the one attached to the Gaussian factor $e^{-\tau u^2}$. The halved system $dx_n/d\tau=-1-4x_n\sum_{m\ne n}(x_n-x_m)^{-1}$ corresponds to $\partial_\tau F=\tfrac12\partial_t^2F$, and the doubled equation $\partial_\tau F=2\partial_t^2F$ gives $-4-16x_n\sum(\cdot)$. The model $P_\tau(t)=t^2-1+2\tau$ satisfies \eqref{eq:heat}; its zero $x=1-2\tau$ has $dx/d\tau=-2$, in agreement with \eqref{eq:xmotion} for one pair. It has real zeros for $\tau<\tfrac12$ and purely imaginary zeros for $\tau>\tfrac12$.
+\end{remark}
+
+\begin{proposition}[Finite-system identity]
+For a finite system obeying \eqref{eq:xmotion} with $N$ distinct zeros,
+\[
+ \frac{d}{d\tau}\sum_{n=1}^Nx_n=-2N-8\cdot\frac{N(N-1)}2=-4N^2+2N .
+\]
+\end{proposition}
+Pairing the terms $(n,m)$ and $(m,n)$ gives $\sum_n x_n\sum_{m\ne n}(x_n-x_m)^{-1}=N(N-1)/2$. The identity concerns finite systems only and does not transfer automatically to the infinite zero set.
+
+\begin{remark}[Direction of the flow]
+The result of Rodgers and Tao \cite{RodgersTao} that the de~Bruijn--Newman constant satisfies $\Lambda\ge0$ implies that for every $\tau>0$ (that is, $s<0$) the function $F(\tau,\cdot)$ has nonreal zeros. Forward flow \eqref{eq:heat} with $\tau>0$ therefore cannot preserve real zeros of $\Xi$. A zero-preservation statement concerns $e^{+su^2}$, $s\ge0$, and RH is equivalent to $\Lambda\le0$ \cite{deBruijn,Newman}. This section gives exact identities only; it proves no localization theorem.
+\end{remark}
+
+\section{Deformation: a Hankel characterization of the de Bruijn--Newman constant}\label{sec:dbn}
+
+The one-family criterion extends to the whole heat-flow family, and the positivity of the theta kernel replaces the zeta-specific fact used in Theorem~\ref{thm:single}.
+
+Let $\Phi(u)=\sum_{n\ge1}\big(2\pi^2n^4e^{9u/2}-3\pi n^2e^{5u/2}\big)e^{-\pi n^2e^{2u}}$ be Riemann's kernel (Titchmarsh, \S2.16), so that $\Xi(z)=2\int_0^\infty\Phi(u)\cosh(zu)\,du$. For $u\ge0$ and $n\ge1$ we have $2\pi n^2e^{2u}>3$, hence each summand is positive and $\Phi>0$ on $[0,\infty)$. For $s\in\R$ put
+\[
+ \Xi_s(z)=2\int_0^\infty e^{su^2}\Phi(u)\cosh(zu)\,du,\qquad G_s(w)=\frac{\Xi_s(\sqrt w)}{\Xi_s(0)}=\prod_n\big(1+a_n(s)w\big),
+\]
+and let $p_k(s)=\sum_na_n(s)^k$ and $\Hankel_r(s)=(p_{i+j+1}(s))_{i,j=0}^r$. Then $\Xi_0=\Xi$. In the Rodgers--Tao scaling the deformation parameter is $t=4s$, so the de Bruijn--Newman constant in the present scaling is $\Lambda_*=\Lambda/4$; only signs and the scaling $s=t/4$ matter below.
+
+\begin{theorem}[Hankel characterization of $\Lambda$]\label{thm:dbn}
+For every $s\in\R$ the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+ \item all zeros of $x\mapsto\Xi_s(ix)$ are real;
+ \item $\Hankel_r(s)\succeq0$ for every $r\ge0$.
+\end{enumerate}
+Consequently
+\[
+ \Lambda_*=\inf\{s\in\R:\ \Hankel_r(s)\succeq0\ \text{for all }r\ge0\},
+\]
+and the set of such $s$ is $[\Lambda_*,\infty)$. In particular RH is equivalent to $\Hankel_r(0)\succeq0$ for all $r$.
+\end{theorem}
+\begin{proof}
+$\Xi_s$ is an even entire function of order one (the double-exponential decay of $\Phi$ dominates $e^{su^2}$), and $\Xi_s(0)>0$. Hence $G_s$ has order $\tfrac12$, genus zero, and the parameters satisfy $A=\sup|a_n|<\infty$, $\sum|a_n|<\infty$, exactly as in \S2. Moreover $\Xi_s(x)>0$ for real $x$, because $\Phi>0$ and $\cosh>0$; so $\Xi_s$ has no real zero, i.e.\ no $a_n(s)$ is negative. Real zeros of $x\mapsto\Xi_s(ix)$ correspond to $z_n=ix$ and $a_n=1/x^2>0$, so (a) holds iff all $a_n(s)>0$.
+
+(a)$\Rightarrow$(b): the quadratic-form identity $c^T\Hankel_rc=\sum_na_n\big(\sum_jc_ja_n^j\big)^2\ge0$.
+
+(b)$\Rightarrow$(a): the argument of Theorem~\ref{thm:single} gives that every $a_n$ is real; no $a_n$ is negative, so all are positive.
+
+The description of the solution set as $[\Lambda_*,\infty)$ is the theorem of de~Bruijn and Newman \cite{deBruijn,Newman}.
+\end{proof}
+
+\begin{theorem}[Closed moment hierarchy for the heat flow]\label{thm:hier}
+For every $s\in\R$ and every $k\ge1$, the power sums satisfy, unconditionally,
+\begin{equation}\label{eq:hier}
+ \frac{d p_k}{ds}=-(4k^2+2k)\,p_{k+1}+4k\sum_{i=1}^{k}p_i\,p_{k+1-i}.
+\end{equation}
+Equivalently, with $c_k=p_{k+1}$ and $P(s,v)=\sum_{k\ge0}c_kv^k$,
+\begin{equation}\label{eq:hierPDE}
+ \partial_sP=4P^2-6\,\partial_vP-4v\,\partial_v^2P+8vP\,\partial_vP .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Differentiating under the integral and using $\cosh''=u^2\cosh$ gives $\partial_s\Xi_s=\partial_z^2\Xi_s$. With $f_s(w)=\Xi_s(\sqrt w)$ one has $\partial_z^2\Xi_s=2f_w+4wf_{ww}$, so $\partial_sf=2f_w+4wf_{ww}$. Put $G=f/f(0)$ and $\ell=\log G=\sum_{k\ge1}\frac{(-1)^{k+1}}{k}p_kw^k$. Since $\partial_s\log f(0)=2G_w(0)=2p_1$,
+\[
+ \partial_s\ell=2\ell'+4w\big(\ell''+\ell'^2\big)-2p_1 .
+\]
+Using $\ell'=\sum_{k\ge0}(-1)^kp_{k+1}w^k$, the coefficients of $w^k$ on the right are $2(-1)^kp_{k+1}$, $4k(-1)^kp_{k+1}$ and $4(-1)^{k-1}\sum_{i=1}^kp_ip_{k+1-i}$ respectively. Equating with $\partial_s\big[(-1)^{k+1}p_k/k\big]$ and multiplying by $(-1)^{k+1}k$ gives \eqref{eq:hier}. The PDE \eqref{eq:hierPDE} is the same identity for $P(v)=\ell'(-v)$.
+\end{proof}
+
+\begin{corollary}\label{cor:p1}
+$\dfrac{dp_1}{ds}=4p_1^2-6p_2=\tfrac12\operatorname{Var}_s(u^2)>0$, where the variance is taken for the probability density proportional to $e^{su^2}\Phi(u)$ on $[0,\infty)$. Hence $s\mapsto p_1(s)$ is strictly increasing.
+\end{corollary}
+\begin{proof}
+$p_1=\gamma_1=\tfrac12\mathbb E_s[u^2]$, and $\frac d{ds}\mathbb E_s[u^2]=\operatorname{Var}_s(u^2)$ for an exponential tilt. The first equality is \eqref{eq:hier} with $k=1$.
+\end{proof}
+
+\begin{remark}[Meaning and verification]
+Equation \eqref{eq:hier} says that the heat flow of the zeros of Rodgers and Tao is equivalent, at the level of power sums, to a closed quadratic system that does not mention the individual zeros, their simplicity, or RH. It makes the evolution of every Hankel entry explicit. Symbolically, the coefficients of \eqref{eq:hierPDE} reproduce \eqref{eq:hier}; numerically, central differences ($h=10^{-3}$, 60 digits) agree with the right side of \eqref{eq:hier} to relative error below $10^{-7}$ for $k=1,\dots,4$ (script \texttt{moment\_hierarchy\_check.py}). I have not checked whether this hierarchy appears in the literature on the de~Bruijn--Newman flow.
+\end{remark}
+
+\begin{corollary}[Consequences of known results]\label{cor:dbn}
+\begin{enumerate}[label=(\arabic*)]
+ \item For $s\ge\tfrac18$ one has $\Hankel_r(s)\succeq0$ for all $r$, unconditionally (de Bruijn's bound $\Lambda\le\tfrac12$). Using the bound $\Lambda\le0.22$ of Polymath~15 \cite{Polymath15}, the same holds for $s\ge0.055$.
+ \item (Rodgers--Tao) For every $s<0$ there exists a finite $r=r(s)$ with $\Hankel_r(s)\not\succeq0$. Each such $r$ is a finite, checkable obstruction to the Hankel criterion at that $s$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Numerics along the flow]
+The companion script \texttt{hankel\_flow.py} computes $p_k(s)$ at 120 digits from the moments of $e^{su^2}\Phi$. Table~\ref{tab:flow} shows no violation for $r\le6$ at any tested $s$, including $s=-1$. By Corollary~\ref{cor:dbn}(2) a witness order $r(s)$ must exist for every $s<0$, so the data show that $r(s)>6$ for $s\ge-1$. This agrees with the sensitivity remark in \S\ref{sec:closed-sec}: low-order Hankel tests are extremely insensitive to the nonreal zeros that exist for $s<0$, and positivity at low order is not evidence for RH.
+\end{remark}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rlll}
+\toprule
+$s$ & $p_1(s)$ & $\lambda_{\min}(\Hankel_3(s))$ & $\lambda_{\min}(\Hankel_6(s))$\\
+\midrule
+$-1$ & $0.0213274480$ & $2.00\times10^{-20}$ & $1.11\times10^{-40}$\\
+$-0.25$ & $0.0226357679$ & $4.21\times10^{-20}$ & $3.49\times10^{-40}$\\
+$-0.05$ & $0.0230097359$ & $5.15\times10^{-20}$ & $4.75\times10^{-40}$\\
+$0$ & $0.0231049931$ & $5.42\times10^{-20}$ & $5.14\times10^{-40}$\\
+$0.05$ & $0.0232009711$ & $5.70\times10^{-20}$ & $5.55\times10^{-40}$\\
+$0.25$ & $0.0235922435$ & $6.98\times10^{-20}$ & $7.58\times10^{-40}$\\
+\bottomrule
+\end{tabular}
+\caption{Hankel spectra along the deformation (120-digit floating point). All tested matrices are positive definite.}\label{tab:flow}
+\end{table}
+
+\section{Recovering low zeros from the Hankel data}\label{sec:recovery}
+
+Assume RH. Then $\mu=\sum_na_n\delta_{a_n}$ is a positive measure on $[0,a_1]$ with moments $c_k=p_{k+1}$, and the Hankel matrices $\Hankel_r=(c_{i+j})$, $\HankelS_r=(c_{i+j+1})$, $0\le i,j\le r$, are positive definite. The $(r+1)$-point Gauss nodes $x^{(r)}_1>\dots>x^{(r)}_{r+1}$ of $\mu$ are the eigenvalues of $\Hankel_r^{-1}\HankelS_r$ and use only $p_1,\dots,p_{2r+2}$. Put $\gamma^{(r)}_j=\big(x^{(r)}_j\big)^{-1/2}$.
+
+\begin{proposition}[Monotone one-sided approximation]\label{prop:recovery}
+Under RH, and with $\gamma_1<\gamma_2<\dots$ the ordinates of the zeros (counted with multiplicity), for every $j\le r+1$
+\[
+ \gamma^{(r)}_j\ \ge\ \gamma^{(r+1)}_j\ \ge\ \gamma_j .
+\]
+\end{proposition}
+\begin{proof}
+The Gauss nodes are the eigenvalues of the compression of the multiplication operator $T:f(x)\mapsto xf(x)$ on $L^2(\mu)$ to the space of polynomials of degree $\le r$. $T$ is self-adjoint and positive with eigenvalues $a_1\ge a_2\ge\dots$ (eigenvectors the indicator functions of the atoms). By Cauchy interlacing, the $j$-th largest eigenvalue of a compression is at most the $j$-th largest eigenvalue of $T$ and does not decrease when the compressed space is enlarged. Hence $x^{(r)}_j\le x^{(r+1)}_j\le a_j=\gamma_j^{-2}$.
+\end{proof}
+
+Table~\ref{tab:recovery} shows the result of the companion script \texttt{zero\_recovery.py} for $r=9$ (ten nodes, only $p_1,\dots,p_{20}$, 250-digit arithmetic). The first zero ordinate is recovered to 18 digits and the second to 10 digits from the Taylor coefficients of $\Xi$ at the centre alone; the recovered values lie above the true ones, as Proposition~\ref{prop:recovery} requires. The higher nodes are poor, as expected for a ten-point rule.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rllr}
+\toprule
+$j$ & $\gamma^{(9)}_j$ & $\gamma_j$ & correct digits\\
+\midrule
+1 & 14.13472514173469 & 14.13472514173469 & 18.5\\
+2 & 21.02203964008058 & 21.02203963877155 & 10.2\\
+3 & 25.01086176328092 & 25.01085758014569 & 6.8\\
+4 & 30.4426944513244 & 30.42487612585951 & 3.2\\
+5 & 33.16278425880742 & 32.93506158773919 & 2.2\\
+6 & 39.43089193950968 & 37.58617815882567 & 1.3\\
+\bottomrule
+\end{tabular}
+\caption{Gauss-node recovery of zeta-zero ordinates from $p_1,\dots,p_{20}$.}\label{tab:recovery}
+\end{table}
+
+\begin{remark}
+Recovering zeros of an entire function from its Taylor coefficients through Hankel or Pad\'e methods is a classical technique, and I have not checked the literature for this specific setting. The point here is structural: the nodes come from the same Hankel matrices as the criterion, and Proposition~\ref{prop:recovery} turns the positivity assumed by RH into a monotone one-sided bound. The bound is conditional on RH and proves nothing about it.
+\end{remark}
+
+Pushing the same computation to higher order (400-digit arithmetic, $r\le30$, i.e.\ $p_1,\dots,p_{62}$) gives \cref{fig:rec}: the first ordinate is recovered to $27$ digits at $r=12$, $46$ at $r=18$, $68$ at $r=24$ and $91$ at $r=30$, and the gain per order rises from about $2.5$ to about $3.9$ digits. For every $4\le r\le30$ the first five computed nodes lie above the true ordinates and decrease monotonically with $r$, as \cref{prop:recovery} predicts under RH; a single violation of this one-sidedness at any order would refute RH, so this is a falsifiable finite consequence.
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{fig4_recovery}
+\caption{Correct digits of $\gamma_n$ obtained from the $(r{+}1)$-point Gauss rule of $\mu$; no zero is used as input. Left: all $(r,n)$ with $n\le8$. Right: the first ordinate, $91$ digits at $r=30$.}\label{fig:rec}
+\end{figure}
+
+\section{Hankel thresholds: a monotone approximation of $\Lambda$}\label{sec:thresholds}
+
+For $r\ge0$ let $s_r=\sup\{s\in\R:\ \Hankel_r(s)\not\succeq0\}$ (with $s_r=-\infty$ if no such $s$ exists).
+
+\begin{theorem}[Hankel thresholds]\label{thm:thresholds}
+\begin{enumerate}[label=(\arabic*)]
+ \item $s_0\le s_1\le s_2\le\cdots$.
+ \item $s_r\le\Lambda_*$ for every $r$; hence any $s$ with $\Hankel_r(s)\not\succeq0$ satisfies $s<\Lambda_*$.
+ \item $\Lambda_*=\sup_rs_r=\lim_{r\to\infty}s_r$.
+ \item RH holds if and only if $s_r\le0$ for every $r$. Together with the Rodgers--Tao bound $\Lambda\ge0$, RH holds if and only if $s_r\uparrow0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) $\Hankel_r(s)$ is a principal submatrix of $\Hankel_{r+1}(s)$, so $\Hankel_r(s)\not\succeq0$ implies $\Hankel_{r+1}(s)\not\succeq0$.
+(2) If $\Hankel_r(s)\not\succeq0$ then (b) of Theorem~\ref{thm:dbn} fails, hence (a) fails, i.e.\ $\Xi_s$ has a nonreal zero, which happens exactly for $s<\Lambda_*$.
+(3) If $s<\Lambda_*$ then (a) fails, hence (b) fails for some $r$, so $s\le s_r$. Letting $s\uparrow\Lambda_*$ gives $\Lambda_*\le\sup_rs_r$; combine with (2) and (1).
+(4) RH is equivalent to $\Lambda_*\le0$ \cite{deBruijn,Newman}, and by (3) this is $\sup_rs_r\le0$.
+\end{proof}
+
+Any single computation with $\Hankel_r(s)\not\succeq0$ at some $s>0$, if made rigorous, would therefore disprove RH, and one at $s<0$ is consistent with Rodgers--Tao. The thresholds can be located numerically by bisection on $\lambda_{\min}(\Hankel_r(s))$; Table~\ref{tab:thr} lists the sign changes found (floating point, 80 to 170 digits; the framework script \texttt{reproduce.py thresholds} regenerates $r\le6$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rlr}
+\toprule
+$r$ & sign change of $\lambda_{\min}(\Hankel_r(s))$ near & $4s$ (Rodgers--Tao scale)\\
+\midrule
+3 & $-10.555$ & $-42.2$\\
+4 & $-3.830$ & $-15.3$\\
+5 & $-3.126$ & $-12.5$\\
+6 & $-3.112$ & $-12.4$\\
+7 & $-1.925$ & $-7.70$\\
+8 & $-1.120$ & $-4.48$\\
+9 & $-1.006$ & $-4.02$\\
+10 & $-0.990$ & $-3.96$\\
+\bottomrule
+\end{tabular}
+\caption{Located Hankel thresholds. The sequence is nondecreasing and negative, as Theorem~\ref{thm:thresholds}(1) and Rodgers--Tao require.}\label{tab:thr}
+\end{table}
+
+\begin{remark}[Scope]
+A located sign change is a verified violation point, but the supremum $s_r$ could be larger if $\lambda_{\min}(\Hankel_r(\cdot))$ had further sign changes. For $r=10$ I found $\lambda_{\min}>0$ at $s\in\{-0.98,-0.9,-0.7,-0.5,-0.25,-0.1,-0.02,0\}$. The numbers give lower bounds for $\Lambda$ far weaker than the known $\Lambda\ge0$; their interest is that they form an explicit monotone sequence of finite spectral tests converging to $\Lambda_*$. The increments are irregular (a near plateau at $r=5,6$, then jumps), and I do not interpret them. A rigorous version needs interval arithmetic for $p_k(s)$.
+\end{remark}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{fig6_flow_thresholds}
+\caption{Left: sign of $\lambda_{\min}(H_r(s))$ over the heat parameter $s$ and the order $r$ (symmetric-log colour scale). Right: the monotone thresholds $s_r$ of \cref{thm:thresholds}.}\label{fig:flow}
+\end{figure}
+
+\section{Reproducibility framework and certified computations}\label{sec:repro}
+
+The archived release (\href{https://doi.org/\zenododoi}{doi:\zenododoi}; source: \href{\repourl}{GitHub repository}) contains a Python package \texttt{rhh} (kernel and flow moments, closed form, Hankel spectra, Gauss nodes, moment hierarchy, thresholds, \emph{conditional certificates}, Lean generator), a test suite, a deterministic experiment runner \texttt{scripts/reproduce.py}, and a figure script that redraws every figure of this paper from the stored JSON. All computations use mpmath floating point. They are numerical evidence; the certificates of \cref{sec:cert} are rigorous only conditionally on an enclosure of the $p_k$ that is itself obtained numerically. The figures illustrating earlier sections (\cref{fig:spectra,fig:prec,fig:ratios,fig:rec,fig:flow}) are placed where the corresponding statements occur.
+
+\subsection{Conditional positivity certificates}\label{sec:cert}
+Let $\tilde p_k$ be the computed power sums and $\varepsilon_k$ a bound with $|p_k-\tilde p_k|\le\varepsilon_k$ (here: 100 times the larger of the gap between the Taylor-coefficient route and the theta-moment route, and the gap under a $1.5\times$ precision increase; the Gauss--Legendre degree of the theta route is chosen from the working precision, which is what brings the two routes into agreement to $10^{-381}$ at 400 digits). By Weyl's inequality, $\lambda_{\min}(H_r)\ge\lambda_{\min}(\tilde H_r)-\|E_r\|_F$ with $E_r=(\varepsilon_{i+j+1})$, and likewise for $K_r$.
+\begin{proposition}[Finite conditional certificate]\label{prop:cert}
+Assume the enclosure $|p_k-\tilde p_k|\le\varepsilon_k$, $k\le 50$, produced by the repository at 400 digits. Then $H_r\succ0$ and $K_r\succ0$ for every $0\le r\le 24$.
+\end{proposition}
+\begin{proof}
+For every such $r$ the margin $\lambda_{\min}(\tilde H_r)-\|E_r\|_F-10^{10-\mathrm{dps}}\|\tilde H_r\|_F$ is positive (\cref{fig:cert}); the last term accounts for eigensolver rounding. At $r=24$: $\lambda_{\min}(\tilde H_{24})\approx1.2\cdot10^{-179}$ and $\lambda_{\min}(\tilde K_{24})\approx9.0\cdot10^{-184}$, against perturbations of order $10^{-390}$.
+\end{proof}
+\begin{figure}[ht]\centering
+\includegraphics[width=.48\linewidth]{fig3_certificates}\hfill
+\includegraphics[width=.48\linewidth]{fig7_minors}
+\caption{Left: $\log_{10}\lambda_{\min}$ against the $\log_{10}$ Weyl perturbation for $r\le24$. Right: exact rational leading minors of $\tilde H_3,\tilde K_3$ (rounded $p_k$, 40 digits); the same statements are emitted as Lean~4 \texttt{norm\_num} goals in \texttt{lean/RHHankel/Certificate.lean}.}\label{fig:cert}
+\end{figure}
+\begin{remark}
+\Cref{prop:cert} is finite evidence consistent with RH; it is not a proof, and it cannot be one, because the criterion of \cref{thm:main} concerns every $r$. Replacing the empirical enclosure by Arb ball arithmetic would turn \Cref{prop:cert} into an unconditional theorem about finitely many $r$; this is the first item of the programme in the next section. Since $\lambda_{\min}(H_r)$ decays by about seven decades per order, each additional order costs about eight further digits of working precision.
+\end{remark}
+
+\section{The interaction ansatz as an open problem}
+
+One may ask whether the zeros $\rho_n=\beta_n+i\gamma_n$, with displacements $\delta_n=\beta_n-\frac12$, satisfy a collective balance law of the schematic form $I_n=\sum_{m<n}K(\gamma_n-\gamma_m,\delta_m)$. Unless $K$ is derived from an exact identity for $\Xi$, its logarithmic derivative, or an explicit formula, this is an ansatz. A theorem would require a definition of $K$, convergence of the sum, invariance under the symmetries of the zero set, and a proof that the stability condition forces $\delta_n=0$. None of this is assumed here.
+
+\section{Numerical and computational programme}
+
+The criterion suggests a concrete computational programme. Its purpose
+is to discover low-order obstructions, test conjectured inequalities,
+and identify which orders are numerically stable. It is not a substitute
+for the infinite proof.
+
+A rigorous implementation should proceed as follows:
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.2em]
+ \item Compute Taylor coefficients of \(G\) from a certified
+ representation of \(\XiR\), using interval arithmetic rather than
+ floating-point point estimates alone.
+ \item Recover \(p_k\) recursively from the logarithmic derivative
+ \(G'/G\), and propagate interval errors explicitly.
+ \item Construct both Hankel families through a stated maximal order.
+ Report eigenvalue enclosures or certified principal-minor bounds,
+ not merely floating-point eigenvalues.
+ \item Repeat at increasing precision and matrix order. Record the
+ condition numbers, interval widths, and stability of each sign.
+ \item If a negative direction is certified for any Hankel matrix,
+ translate it into a rigorous finite-order obstruction to the
+ proposed criterion. If all tested matrices are positive, report
+ this only as finite computational evidence.
+\end{enumerate}
+
+A separate zero-search programme may use the argument principle on
+rectangles or disks to count zeros rigorously. A grid search or a
+sampled winding number without validated error bounds is exploratory
+only. In particular, the absence of a detected off-line zero in a
+bounded search region is not evidence that no such zero exists
+elsewhere.
+
+\section{Discussion and open problems}
+
+The moment--Hankel formulation isolates a precise unresolved step:
+\begin{equation}\label{eq:open}
+ \Hankel_r\succeq0
+ \quad\text{and}\quad
+ \HankelS_r\succeq0
+ \qquad\text{for every }r\geq0.
+\end{equation}
+The equivalence theorem shows that \eqref{eq:open} is not a weaker
+surrogate for RH. It is another exact formulation of the same
+zero-location assertion.
+
+Several questions are natural.
+
+\begin{enumerate}[label=(\arabic*)]
+ \item Can one derive \eqref{eq:open} directly from the theta-kernel
+ representation of \(\XiR\), using a structural inequality stronger
+ than positivity of the kernel?
+ \item Can the Hankel matrices be represented as Gram matrices of
+ explicitly constructed functions, in a way that makes positivity
+ transparent?
+ \item Are there useful quantitative lower bounds for the smallest
+ eigenvalues of the finite Hankel sections under hypotheses weaker
+ than RH?
+ \item Can one combine the moment formulation with Jensen
+ hyperbolicity to obtain inequalities that are computationally
+ better conditioned or analytically stronger?
+ \item Can a certified finite-order violation be used to identify a
+ defect in a proposed auxiliary identity, numerical pipeline, or
+ normalization before any global conclusion is drawn?
+\end{enumerate}
+
+The original intuition motivating this direction was that the zeros
+should be studied as a globally constrained configuration rather than
+as unrelated points. In the present formulation, that intuition is
+expressed without assuming a physical interaction law: the entire
+configuration is encoded by the power sums \(p_k\), while the
+Hankel inequalities test whether those data can arise from a positive
+measure on the nonnegative real axis. The theorem then shows that this
+positivity is exactly the critical-line condition.
+
+\section{Conclusion}
+
+We have given a moment-theoretic reformulation of RH based on the
+canonical product of the completed zeta function. The key construction
+maps each pair of shifted zeros \(\{\pm z_n\}\) to
+\(a_n=-z_n^{-2}\), forms the power sums \(p_k\), and organizes them
+into two Hankel families. Their simultaneous positive
+semidefiniteness at every order is equivalent to RH.
+
+The result provides a rigorous bridge between zero geometry, the
+Stieltjes moment problem, and positivity of Hankel matrices. It also
+clarifies the limitation of positive-kernel arguments and places the
+approach alongside the established Jensen-polynomial framework.
+The central positivity statement remains open in this work; no proof
+of the Riemann Hypothesis is claimed.
+
+\begin{thebibliography}{99}
+
+\bibitem{Titchmarsh}
+E. C. Titchmarsh,
+\emph{The Theory of the Riemann Zeta-Function},
+2nd ed., revised by D. R. Heath-Brown,
+Oxford University Press, Oxford, 1986.
+
+\bibitem{Edwards}
+H. M. Edwards,
+\emph{Riemann's Zeta Function},
+Academic Press, New York, 1974.
+
+\bibitem{Akhiezer}
+N. I. Akhiezer,
+\emph{The Classical Moment Problem and Some Related Questions in Analysis},
+Oliver \& Boyd, Edinburgh, 1965.
+
+\bibitem{GORZ2019}
+M. Griffin, K. Ono, L. Rolen, and D. Zagier,
+Jensen polynomials for the Riemann zeta function and other sequences,
+\emph{Proceedings of the National Academy of Sciences}
+\textbf{116} (2019), no. 23, 11103--11110.
+\href{https://doi.org/10.1073/pnas.1902572116}{doi:10.1073/pnas.1902572116}.
+
+\bibitem{Griffin2022}
+M. J. Griffin, K. Ono, L. Rolen, J. Thorner, Z. Tripp, and I. Wagner,
+Jensen polynomials for the Riemann xi-function,
+\emph{Advances in Mathematics} \textbf{397} (2022), Article 108186.
+\href{https://doi.org/10.1016/j.aim.2022.108186}{doi:10.1016/j.aim.2022.108186}.
+
+\bibitem{Farmer2022}
+D. W. Farmer,
+Jensen polynomials are not a plausible route to proving the Riemann Hypothesis,
+\emph{Advances in Mathematics} \textbf{411} (2022), Part A, Article 108781.
+\href{https://doi.org/10.1016/j.aim.2022.108781}{doi:10.1016/j.aim.2022.108781}.
+
+\bibitem{CurtoFialkow}
+R. E. Curto and L. A. Fialkow,
+Recursiveness, positivity, and truncated moment problems,
+\emph{Houston Journal of Mathematics} \textbf{17} (1991), no. 4, 603--635.
+
+\bibitem{RodgersTao}
+B. Rodgers and T. Tao,
+The de Bruijn--Newman constant is non-negative,
+\emph{Forum of Mathematics, Pi} \textbf{8} (2020), e6.
+
+\bibitem{deBruijn}
+N. G. de Bruijn,
+The roots of trigonometric integrals,
+\emph{Duke Mathematical Journal} \textbf{17} (1950), 197--226.
+
+\bibitem{Newman}
+C. M. Newman,
+Fourier transforms with only real zeros,
+\emph{Proceedings of the American Mathematical Society} \textbf{61} (1976), 246--251.
+
+\bibitem{BPS}
+K. Bickel, J. E. Pascoe, and M. Sargent,
+Zero-free regions near a line,
+preprint, arXiv:2108.04807.
+
+\bibitem{Zhang}
+R. Zhang,
+On power sums of positive numbers,
+preprint, arXiv:1510.03420.
+
+\bibitem{Polymath15}
+D. H. J. Polymath,
+Effective approximation of heat flow evolution of the Riemann $\xi$ function, and a new upper bound for the de Bruijn--Newman constant,
+\emph{Research in the Mathematical Sciences} \textbf{6} (2019), Paper No.~31.
+
+\end{thebibliography}
+
+\end{document}

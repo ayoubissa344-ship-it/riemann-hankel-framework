@@ -1,0 +1,9 @@
+{
+  "title": "A Moment–Hankel Reformulation of the Riemann Hypothesis: reproducibility framework",
+  "upload_type": "software",
+  "description": "Python package, experiments, conditional positivity certificates, Lean 4 files and paper for the Stieltjes–Hankel criterion for the Riemann Hypothesis. The paper proves an equivalence, not RH.",
+  "creators": [{"name": "Issa, Ayoub"}],
+  "license": "MIT",
+  "keywords": ["Riemann hypothesis", "Hankel matrices", "moment problem", "de Bruijn-Newman constant", "Lean 4"],
+  "access_right": "open"
+}

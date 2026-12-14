@@ -1,0 +1,9 @@
+name = "rhhankel"
+defaultTargets = ["RHHankel"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "RHHankel"
